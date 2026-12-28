@@ -85,9 +85,13 @@ export default function DatenschutzPage() {
               track.smairys.de und den Netzwerk- und Schutzdienst Cloudflare zu unserer
               selbst betriebenen Statistik. Cloudflare verarbeitet dabei insbesondere IP-Adresse
               und technische Verbindungsdaten. Umami verwendet IP-Adresse und Browserkennung
-              (User-Agent), um Aufrufe einer Sitzung zuzuordnen. Für Ereignisse und Sitzungen
-              planen wir eine Höchstdauer von 90 Tagen. Sicherungskopien werden gesondert für
-              30 Sicherungstage vorgehalten. Im Pilot erstellen wir keine dauerhaften Berichtsstände.
+              (User-Agent), um Aufrufe einer Sitzung zuzuordnen. Umami ermittelt außerdem
+              die Browser- und Geräteklasse und leitet aus der IP-Adresse gegebenenfalls das Land
+              und die Region ab.
+              Wir prüfen viertelstündlich, welche Ereignisse älter als 90 Tage sind, und löschen diese.
+              Ältere Sitzungen werden entfernt, sobald ihnen keine jüngeren Ereignisse mehr zugeordnet sind.
+              Bereits gelöschte Daten können noch in Sicherungskopien enthalten sein. Diese bewahren
+              wir getrennt für 30 Sicherungstage auf. Im Pilot erstellen wir keine dauerhaften Berichtsstände.
             </p>
             <a href="https://www.cloudflare.com/de-de/privacypolicy/" rel="noreferrer" className="block underline">Datenschutzhinweise von Cloudflare</a>
             <h3 className="text-foreground text-lg font-semibold">Plausible Analytics</h3>
@@ -97,7 +101,7 @@ export default function DatenschutzPage() {
               Zusätze sowie IP-Adresse und Browserkennung. Laut Anbieter dient ein täglich
               wechselnder Prüfwert der Zählung von Besuchen. Die Statistikdaten werden in der EU
               verarbeitet und grundsätzlich für die Laufzeit des Abonnements gespeichert.
-              Die für Umami geplante Frist gilt dort nicht.
+              Die Löschregel für Umami gilt bei Plausible nicht.
             </p>
             <a href="https://plausible.io/data-policy" rel="noreferrer" className="block underline">Datenverarbeitung bei Plausible</a>
             <h3 className="text-foreground text-lg font-semibold">Auslieferung und Kontakt</h3>

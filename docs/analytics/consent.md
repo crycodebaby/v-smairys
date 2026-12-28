@@ -4,9 +4,19 @@
 
 Im Produktionsbuild und nur auf exakt https://smairys.de ist eine Erfassung nach ausdrücklicher Wahl möglich. Vorher kein optionales Skript und keine Statistik-Anfrage. Vorschau, Fremdhosts, Login und nicht freigegebene Seiten bleiben ausgeschlossen. Die beiden Dienste werden beim Build getrennt zugelassen. Bei einem geänderten Umfang der Zustimmung wird erneut gefragt.
 
-- Umami über die S1-Schnittstelle setzt VERCEL_ENV production, SMAIRYS_ENVIRONMENT live, SMAIRYS_RELEASE approved, die öffentliche Projekt-UUID SMAIRYS_SITE und SMAIRYS_ENDPOINT https://track.smairys.de/api/track voraus. Keine Signierschlüssel im Browser. Vor Aktivierung muss SSA die effektive Begrenzung auf 90 Tage einschließlich aktiver Sitzungen, das Sicherungsverfahren und den Eingang bestätigen. Keine dauerhaften Berichte im Pilot.
-- Plausible setzt zusätzlich zur Produktionsumgebung NEXT_PUBLIC_PLAUSIBLE_DOMAIN smairys.de und die eigene explizite Freigabe SMAIRYS_PLAUSIBLE_RELEASE approved voraus. Ohne Bestätigung der abweichenden Aufbewahrung auslassen. Keine automatische Skripteinbindung oder GTM-Warteschlange. Die [Events API](https://plausible.io/docs/events-api) nimmt JSON in einem einfachen Text-POST an. Die [Datenrichtlinie](https://plausible.io/data-policy) beschreibt die eigene Frist des Anbieters.
+- Umami über die S1-Schnittstelle setzt VERCEL_ENV production, SMAIRYS_ENVIRONMENT live, SMAIRYS_RELEASE approved, die öffentliche Projekt-UUID SMAIRYS_SITE und SMAIRYS_ENDPOINT https://track.smairys.de/api/track voraus. Keine Signierschlüssel im Browser.
+- Plausible setzt zusätzlich zur Produktionsumgebung NEXT_PUBLIC_PLAUSIBLE_DOMAIN smairys.de und die eigene explizite Freigabe SMAIRYS_PLAUSIBLE_RELEASE approved voraus. Der parallele Einsatz mit Umami ist nach Einwilligung vorgesehen. Keine automatische Skripteinbindung oder GTM-Warteschlange. Die [Events API](https://plausible.io/docs/events-api) nimmt JSON in einem einfachen Text-POST an. Die [Datenrichtlinie](https://plausible.io/data-policy) beschreibt die eigene Frist des Anbieters.
 - Die Website sendet nur freigegebene Seitenpfade, Ereignistyp und Website-Kennung. Bei Plausible entsteht die URL aus einem festen Ursprung und dem geprüften Pfad. Keine Referrer, Suchparameter, Fragmente, Klickziele oder freien Eigenschaften. Klicks auf Terminlinks erscheinen in S1 als cta_click und bei Plausible als calendar_click. Seitenaufrufe und Klicks beider Quellen getrennt auswerten. Kein Versandnachweis.
+
+## Verarbeitung und Aufbewahrung
+
+Cloudflare verarbeitet beim Transport der S1-Messanfragen die IP-Adresse und technische Verbindungsdaten. Umami verwendet IP-Adresse und User-Agent zur Sitzungsbildung, ermittelt Browser- und Geräteklasse und leitet gegebenenfalls Land und Region aus der IP-Adresse ab.
+
+Wir prüfen viertelstündlich, welche Ereignisse älter als 90 Tage sind, und löschen diese. Ältere Sitzungen werden entfernt, sobald ihnen keine jüngeren Ereignisse mehr zugeordnet sind.
+
+Laut SSA ist die Regel seit dem 28.12.2026 um 02:08 Uhr MEZ aktiv. Der erste Timerlauf war erfolgreich. Die Prüfung verwendet eine gleitende Grenze von 2160 Stunden in UTC. Bereits gelöschte Daten können in getrennten Sicherungen noch enthalten sein. Für diese gelten 30 Sicherungstage. Im Pilot werden keine dauerhaften Berichtsstände erstellt.
+
+Plausible verarbeitet die Daten separat. Laut Anbieter werden die Statistiken grundsätzlich für die Laufzeit des Abonnements gespeichert. Die Löschregel für Umami gilt bei Plausible nicht.
 
 ## Entscheidung
 
