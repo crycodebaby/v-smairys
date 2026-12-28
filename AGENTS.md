@@ -20,9 +20,9 @@ Entwickler, der am Projekt arbeitet. **Bitte vor dem ersten Edit komplett lesen.
 - `src/lib/campaign-builder-presets-db.ts` – Builder-Preset CRUD (Service Role, server-only); Chips für Medium/Region/Thema/Version kommen aus `campaign_builder_presets`.
 - `src/lib/qr/` – QR-Branding: `qr-styles.ts` (scan-sichere Presets clean-print/smairys-brand/premium-poster) + `render-qr-svg.ts` (eigener SVG-Renderer auf `qrcode`-Matrix, keine neue Dependency). PNG bleibt Standard.
 - `src/lib/supabase/server.ts` – serverseitiger Supabase-Client (niemals im Browser).
-- `src/lib/analytics.ts` – typisierter Plausible-Helper.
-- `src/lib/analytics-config.ts` – Liste der von Plausible auszuschließenden Pfade.
-- `src/lib/attribution/attribution.ts` – First-Touch (localStorage) + Last-Touch (sessionStorage).
+- `src/lib/analytics.ts` – Typen für Kontakt- und Navigationskomponenten.
+- `src/lib/analytics-config.ts` – interne Pfade ohne Marketing-Footer.
+- Keine First-/Last-Touch-Speicherung. QR-Kurzlinks und Kampagnenparameter bleiben unabhängig davon erhalten.
 - `src/components/ui/glass/` – wiederverwendbare Liquid-Glass-Primitive (`GlassPanel`, `GlassButton`, `GlassCard`, `StatusChip`, `Toolbar`, `ToolbarBrand`, `PinDots`, `PinKeypad`).
 - `src/components/ui/CopyButton.tsx` – Clipboard-Helper für Dashboard & intern.
 - `src/components/intern/` – nur fürs interne Dashboard genutzte Komponenten (`SystemStatusDialog`, `BrandMark`, `DashButton`, `CopyField`, `ActionConfirmDialog`). `DashButton` = zentrales Dashboard-Button-System (Liquid Amber Glass, Klassen in `globals.css` unter `.dash-btn`), getrennt von `GlassButton` (öffentliche Website). `CopyField` = klickbares Copy-on-Click-Feld (ersetzt Copy-Buttons neben Shortlink/Ziel-URL/UTM). `ActionConfirmDialog` ersetzt Browser-Confirm für gefährliche Aktionen.
@@ -47,15 +47,10 @@ Entwickler, der am Projekt arbeitet. **Bitte vor dem ersten Edit komplett lesen.
 
 ## Tracking-Regeln
 
-- Plausible-Snippet liegt im Root-Layout (`<PlausibleAnalytics />`).
-- Standard-Skript ist `https://plausible.io/js/script.exclusions.js` mit `data-exclude="/intern/*, /kundenlogin, /login"`.
-- Defense in Depth: drei Layer prüfen die Exclusion-Liste:
-  1. `lib/analytics.ts` → `trackEvent` (no-op bei excluded path)
-  2. `lib/tracking/plausible.ts` → `trackPlausibleEvent` (no-op)
-  3. `lib/tracking/events.ts` → `dispatchEvent` (no-op, blockt auch GTM)
-- Auch die Attribution-Erfassung (`AttributionCapture`) ist auf internen Routen no-op.
-- **Niemals PII (E-Mail, Name, Telefon, IP) als Plausible-Prop senden.** Properties sind ausschließlich kategoriale Werte.
-- Attribution für Lead-Submits läuft separat (siehe `docs/01-marketing-dashboard.md`).
+- [Consent-Vertrag und Testanleitung](docs/analytics/consent.md) beachten. Nur nach aktiver Einwilligung, exakt auf https://smairys.de und im Produktionsbuild. S1 und Plausible getrennt freigeben. Testtransport ausschließlich im isolierten Loopback-Modus.
+- Keine automatische Skripteinbindung, kein GTM, keine Attribution oder freie Eigenschaften. Nur explizite Pfade und Klickarten in src/tracking/browser.ts. Vor jedem POST die aktuelle Zustimmung prüfen. Keine vertraulichen URLs, Kontaktdaten oder Formularinhalte übermitteln.
+- Änderungen an diesen Grenzen mit tests/consent.mjs auf drei Browsern prüfen. Bei unklarer Einwilligung oder defektem Speicher keine optionale Erfassung.
+- Kontakt per Telefon, E-Mail und Kalender. Kein Versand, auf Vercel bleibt POST /api/contact bei 503. Der synthetische Formularpfad ist nur für lokale Tests vorgesehen.
 
 ## Build-Notizen
 

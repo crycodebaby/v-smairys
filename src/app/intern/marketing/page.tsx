@@ -88,7 +88,7 @@ export default async function InternMarketingPage() {
     pinConfigured: isInternAuthConfigured(),
     hasExplicitSecret: hasEnvValue("ADMIN_DASHBOARD_SECRET"),
     hasPlausibleDomain: hasEnvValue("NEXT_PUBLIC_PLAUSIBLE_DOMAIN"),
-    hasPlausibleSrc: hasEnvValue("NEXT_PUBLIC_PLAUSIBLE_SRC"),
+    hasPlausibleRelease: hasEnvValue("SMAIRYS_PLAUSIBLE_RELEASE"),
     hasSiteUrl: hasEnvValue("NEXT_PUBLIC_SITE_URL"),
     hasSupabaseUrl:
       hasEnvValue("SUPABASE_URL") || hasEnvValue("NEXT_PUBLIC_SUPABASE_URL"),

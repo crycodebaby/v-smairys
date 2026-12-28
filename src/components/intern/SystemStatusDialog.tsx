@@ -8,7 +8,7 @@ export type SystemStatusEnv = {
   pinConfigured: boolean;
   hasExplicitSecret: boolean;
   hasPlausibleDomain: boolean;
-  hasPlausibleSrc: boolean;
+  hasPlausibleRelease: boolean;
   hasSiteUrl: boolean;
   hasSupabaseUrl: boolean;
   hasSupabaseServiceRole: boolean;
@@ -50,8 +50,8 @@ export function SystemStatusDialog({
     { label: "ADMIN_DASHBOARD_PIN", required: true, present: env.pinConfigured, hint: "Pflicht für /intern/*" },
     { label: "SUPABASE_URL / NEXT_PUBLIC_SUPABASE_URL", required: false, present: env.hasSupabaseUrl, hint: "Für persistente Kampagnen." },
     { label: "SUPABASE_SERVICE_ROLE_KEY", required: false, present: env.hasSupabaseServiceRole, hint: "Server-only." },
-    { label: "NEXT_PUBLIC_PLAUSIBLE_DOMAIN", required: false, present: env.hasPlausibleDomain, hint: "Sonst lädt Plausible nicht." },
-    { label: "NEXT_PUBLIC_PLAUSIBLE_SRC", required: false, present: env.hasPlausibleSrc, hint: "Default: script.exclusions.js" },
+    { label: "NEXT_PUBLIC_PLAUSIBLE_DOMAIN", required: false, present: env.hasPlausibleDomain, hint: "Nur für smairys.de." },
+    { label: "SMAIRYS_PLAUSIBLE_RELEASE", required: false, present: env.hasPlausibleRelease, hint: "Nur bei gesonderter Freigabe und Einwilligung." },
     { label: "NEXT_PUBLIC_SITE_URL", required: false, present: env.hasSiteUrl, hint: "Fallback https://smairys.de" },
     { label: "ADMIN_DASHBOARD_SECRET", required: false, present: env.hasExplicitSecret, hint: "Optional, sonst aus PIN abgeleitet." },
   ];

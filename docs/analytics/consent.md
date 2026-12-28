@@ -1,0 +1,43 @@
+# Statistik auf smairys.de
+
+## Freigaben
+
+Im Produktionsbuild und nur auf exakt https://smairys.de ist eine Erfassung nach ausdrücklicher Wahl möglich. Vorher kein optionales Skript und keine Statistik-Anfrage. Vorschau, Fremdhosts, Login und nicht freigegebene Seiten bleiben ausgeschlossen. Die beiden Dienste werden beim Build getrennt zugelassen. Bei einem geänderten Umfang der Zustimmung wird erneut gefragt.
+
+- Umami über die S1-Schnittstelle setzt VERCEL_ENV production, SMAIRYS_ENVIRONMENT live, SMAIRYS_RELEASE approved, die öffentliche Projekt-UUID SMAIRYS_SITE und SMAIRYS_ENDPOINT https://track.smairys.de/api/track voraus. Keine Signierschlüssel im Browser. Vor Aktivierung muss SSA die effektive Begrenzung auf 90 Tage einschließlich aktiver Sitzungen, das Sicherungsverfahren und den Eingang bestätigen. Keine dauerhaften Berichte im Pilot.
+- Plausible setzt zusätzlich zur Produktionsumgebung NEXT_PUBLIC_PLAUSIBLE_DOMAIN smairys.de und die eigene explizite Freigabe SMAIRYS_PLAUSIBLE_RELEASE approved voraus. Ohne Bestätigung der abweichenden Aufbewahrung auslassen. Keine automatische Skripteinbindung oder GTM-Warteschlange. Die [Events API](https://plausible.io/docs/events-api) nimmt JSON in einem einfachen Text-POST an. Die [Datenrichtlinie](https://plausible.io/data-policy) beschreibt die eigene Frist des Anbieters.
+- Die Website sendet nur freigegebene Seitenpfade, Ereignistyp und Website-Kennung. Bei Plausible entsteht die URL aus einem festen Ursprung und dem geprüften Pfad. Keine Referrer, Suchparameter, Fragmente, Klickziele oder freien Eigenschaften. Klicks auf Terminlinks erscheinen in S1 als cta_click und bei Plausible als calendar_click. Seitenaufrufe und Klicks beider Quellen getrennt auswerten. Kein Versandnachweis.
+
+## Entscheidung
+
+Der Schlüssel smairys.statistics.v1 enthält Wahl, UTC-Tag und Dienstumfang im lokalen Websitespeicher. Er ersetzt keine zentrale Nachweisdatenbank. Bis zu 180 Tage wirksam, danach beim nächsten Lesen entfernt. Für eine neue Zweckfassung den Schlüssel versionieren. Keine Übernahme alter Marketing- oder Consent-Werte. Bei fehlender Speicherberechtigung bleibt die Erfassung aus. Bei einem gescheiterten Widerruf versucht die Website zusätzlich, weitere offene Tabs zu sperren. Falls der Browser jeden Schreib- und Löschzugriff verweigert, kann nur das Löschen der Websitedaten durch den Benutzer einen verbliebenen alten Wert dauerhaft entfernen.
+
+Die Schaltfläche Datenschutzeinstellungen steht im öffentlichen Seitenfuß und in der Datenschutzerklärung. Ablehnen widerruft auch die bestehende Zustimmung. Der Versand prüft die Wahl vor jeder einzelnen Anfrage. Bei Widerruf werden laufende Anfragen nach Möglichkeit abgebrochen. Bereits übertragene Daten können dadurch nicht zurückgerufen werden.
+
+## Reproduktion in der isolierten Testumgebung
+
+Node 22, npm ci, drei passende Playwright-Browser. Keine .env-Dateien. Die folgenden Werte sind ausschließlich Testdaten. Die Testdatei bedient Anfragen direkt aus den Next-Build-Dateien und fängt die beiden Messziele ab. Sie benötigt keinen Server. Ausführung im Website-Verzeichnis.
+
+```sh
+export SMAIRYS_SITE=11111111-2222-4333-8444-555555555555
+export SMAIRYS_ENVIRONMENT=test
+export SMAIRYS_ENDPOINT=http://127.0.0.1:3222/api/track
+export SMAIRYS_PLAUSIBLE_RELEASE=test
+npm run build
+npx --no-install tsc --noEmit --incremental false
+node tests/consent.mjs test
+```
+
+Für den Loopback-Test müssen VERCEL und VERCEL_ENV fehlen. Für die beiden Negativtests nur in einer isolierten Testkopie mit abgefangenen Anfragen folgende Build-Profile simulieren.
+
+```sh
+export VERCEL=1 SMAIRYS_ENVIRONMENT=live SMAIRYS_RELEASE=approved
+export SMAIRYS_ENDPOINT=https://track.smairys.de/api/track
+export SMAIRYS_PLAUSIBLE_RELEASE=approved NEXT_PUBLIC_PLAUSIBLE_DOMAIN=smairys.de
+VERCEL_ENV=preview npm run build
+node tests/consent.mjs preview
+VERCEL_ENV=production npm run build
+node tests/consent.mjs alias
+```
+
+Der Preview-Test simuliert sogar den Hauptdomainnamen, der Alias-Test eine fremde Origin im Produktionsbuild. Keine Browserkennungen verändern. Im Live-Profil unterdrückt der Botfilter die Übermittlung durch erkannte Automatisierung. Die lokale Prüfung ersetzt keinen tatsächlichen Kontrollbesuch, keine unabhängige Prüfung der Löschung und keine rechtliche Freigabe. Bei der Abnahme am öffentlichen Eingang muss SSA die tatsächliche Zählung getrennt prüfen. Ein HTTP-Erfolg allein reicht dafür nicht.

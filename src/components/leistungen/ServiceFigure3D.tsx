@@ -1,7 +1,7 @@
 "use client";
 
 import { Canvas, ThreeEvent, useFrame } from "@react-three/fiber";
-import { Edges, Environment } from "@react-three/drei";
+import { Edges } from "@react-three/drei";
 import { EffectComposer, SMAA } from "@react-three/postprocessing";
 import {
   useEffect,
@@ -83,7 +83,6 @@ function SculptedMesh({
         color: new THREE.Color(bodyColor),
         roughness: 1,
         metalness: 0,
-        envMapIntensity: 0.12,
         flatShading: false,
       }),
     [bodyColor]
@@ -330,7 +329,7 @@ export default function ServiceFigure3D({
           state.gl.toneMappingExposure = 1.0;
         }}
       >
-        {/* Weiches Studio-Licht – neutral, nicht farbig */}
+        {/* Die matten Formen benötigen nur lokale Leuchten, keine HDR-Textur. */}
         <ambientLight intensity={0.55} color="#fafafa" />
         <directionalLight
           position={[3, 4, 5]}
@@ -345,9 +344,6 @@ export default function ServiceFigure3D({
         <hemisphereLight
           args={["#ffffff", "#1a1a1a", 0.4]}
         />
-
-        {/* Neutrales Environment, sehr dezent */}
-        <Environment preset="studio" environmentIntensity={0.25} />
 
         <EffectComposer>
           <SMAA />

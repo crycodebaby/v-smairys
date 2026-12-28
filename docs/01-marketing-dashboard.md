@@ -77,35 +77,13 @@ https://smairys.de/go/<slug>
    │  (Server-Resolver, 307 Redirect)
    ▼
 https://smairys.de/<destinationPath>?utm_source=…&utm_medium=…&utm_campaign=…&utm_content=…
-   │  (Layout mountet <AttributionCapture />)
-   ▼
-First-Touch in localStorage  +  Last-Touch in sessionStorage
-   │
-   ▼
-Optional: Lead-Submit (ContactFormBase)
-   │  attribution.first + attribution.last in Payload
-   ▼
-/api/contact  →  Zod-Validierung + Rate-Limit
-   │  ├─ Server-Log "NEUER LEAD" mit Attribution-Block (ohne PII)
-   │  └─ serverseitige Weiterleitung an Formcarry (FORMCARRY_ENDPOINT)
-   ▼
-Formcarry-Dashboard / Mail (Lead inkl. UTM/Attribution)
 ```
 
-## Plausible-Auswertung
+Der Kurzlink behält die Kampagnenparameter in der Ziel-URL. Die Website speichert
+keine First- oder Last-Touch-Daten und liest auch keine alten Einträge mehr aus.
+Kontakt ist über E-Mail, Telefon und Kalender möglich. Ein Klick bestätigt weder
+den Versand noch eine Buchung. Auf Vercel antwortet POST /api/contact mit 503.
 
-- Top Sources / Top Campaigns → Filter nach `utm_source = visitenkarte` oder
-  `utm_campaign = vk-sommer-saarmitte-2026`.
-- Im Dashboard erzeugt der Button **„In Plausible öffnen"** direkt einen
-  Filter-Link.
-- Empfohlene Goals (Custom Events):
-  1. `form_submit_success` – harte Conversion
-  2. `Contact Intent` – mailto / tel / Booking
-  3. `cta_click` – Engagement
-  4. `form_start` – Funnel-Beginn
+## Auswertung im Einwilligungspilot
 
-## Was nicht in Plausible landet
-
-- Pageviews und Custom Events auf `/intern/*`, `/kundenlogin` und `/login`
-  werden über `data-exclude` ausgeschlossen und zusätzlich client-seitig
-  in `lib/analytics.ts` geblockt.
+Das Dashboard kann weiterhin vorhandene Filterlinks öffnen. Neue Website-Ereignisse übermitteln keine UTM-Parameter oder Referrer. Historische Kampagnenberichte sind daher kein Nachweis für eine neue Zuordnung. Es gelten die [Freigaben und Ereignisgrenzen](analytics/consent.md).

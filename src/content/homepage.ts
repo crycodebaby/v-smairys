@@ -160,12 +160,10 @@ export const HOMEPAGE_PRICING = {
         "High-Speed Architektur, vergleichbar mit Amazon",
         "Server in Frankfurt für schnellste Ladezeiten",
         "Kompakte Seitenstruktur mit bis zu 3 strategisch aufgebauten Zielseiten",
-        "Textliche und visuelle Basis-Gestaltung",
         "Einbindung vorhandener Logos, Bilder und Markenmaterialien",
         "Kontakt- oder Anfrageführung",
         "Domain-Einrichtung, SSL und technisches Basis-Setup",
         "DSGVO-bewusste technische Grundlage",
-        "Google reCAPTCHA-Integration gegen Spam-Anfragen",
 
       ],
       bestFor:
@@ -193,6 +191,8 @@ export const HOMEPAGE_PRICING = {
         "Launch-Begleitung",
         "Website-Performance-Monitoring ohne Cookies",
         "Rechtssichere § 5 Digitale-Dienste-Gesetz (DDG) Compliance",
+        "Google reCAPTCHA-Integration gegen Spam-Anfragen",
+
       ],
       bestFor:
         "Die beste Wahl für Unternehmen, die planbar hochwertiger auftreten, qualifizierte Anfragen gewinnen und ihren digitalen Auftritt als Vertriebssystem nutzen wollen.",

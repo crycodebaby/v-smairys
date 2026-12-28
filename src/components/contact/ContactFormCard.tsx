@@ -22,8 +22,8 @@ type ContactFormCardProps = {
  */
 export function ContactFormCard({
   pageType,
-  title = "Projektanfrage starten",
-  description = "Wir antworten innerhalb von 24 Stunden, Mo–Fr.",
+  title = process.env.SMAIRYS_LOCAL_FORM_BUILD === "true" ? "Lokaler Formulartest" : "Kontakt aufnehmen",
+  description = "",
   className = "",
 }: ContactFormCardProps) {
   return (

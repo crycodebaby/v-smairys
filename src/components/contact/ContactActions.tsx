@@ -2,12 +2,7 @@
 
 import React from "react";
 import { SITE, getPrimaryBookingTarget } from "@/config/site";
-import {
-  trackCalendarClick,
-  trackEmailClick,
-  trackPhoneClick,
-  type CtaLocation,
-} from "@/lib/analytics";
+import type { CtaLocation } from "@/lib/analytics";
 
 type ActionVariant = "solid" | "outline" | "ghost";
 
@@ -41,7 +36,6 @@ function mergeClassName(
 }
 
 export function PhoneCallButton({
-  location,
   className,
   variant = "solid",
   children = "Anrufen",
@@ -49,7 +43,6 @@ export function PhoneCallButton({
   return (
     <a
       href={SITE.phone.tel}
-      onClick={() => trackPhoneClick({ location })}
       className={mergeClassName(variant, className)}
       aria-label="Telefonisch Kontakt aufnehmen"
     >
@@ -60,7 +53,6 @@ export function PhoneCallButton({
 }
 
 export function EmailButton({
-  location,
   className,
   variant = "outline",
   children = "E-Mail schreiben",
@@ -68,7 +60,6 @@ export function EmailButton({
   return (
     <a
       href={SITE.email.mailto}
-      onClick={() => trackEmailClick({ location })}
       className={mergeClassName(variant, className)}
       aria-label="Per E-Mail Kontakt aufnehmen"
     >
@@ -79,7 +70,6 @@ export function EmailButton({
 }
 
 export function CalendarBookingButton({
-  location,
   className,
   variant = "solid",
   children = "Termin buchen",
@@ -89,19 +79,15 @@ export function CalendarBookingButton({
 
   return (
     <a
+      data-smairys-event={isCalendar ? "calendar_click" : "cta_click"}
+      className={mergeClassName(variant, className)}
       href={booking.href}
       target={booking.external ? "_blank" : undefined}
       rel={booking.external ? "noopener noreferrer" : undefined}
-      onClick={() => {
-        if (isCalendar) {
-          trackCalendarClick({ location });
-        }
-      }}
-      className={mergeClassName(variant, className)}
       aria-label={
         isCalendar
           ? "Termin im Kalender buchen"
-          : "Zum Kontaktformular wechseln"
+          : "Zu den Kontaktmöglichkeiten wechseln"
       }
     >
       <CalendarIcon />
@@ -158,7 +144,7 @@ export function ContactActionCard({
         Lieber direkt sprechen?
       </h3>
       <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-        Kurzer Anruf, Mail oder Termin – ohne Personen-Tracking in Plausible.
+        Rufen Sie uns an, schreiben Sie uns oder wählen Sie einen Termin.
       </p>
       <ContactActionBar location={location} className="mt-5" />
     </aside>

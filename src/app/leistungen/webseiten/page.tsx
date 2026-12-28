@@ -293,8 +293,7 @@ export default function WebseitenPage() {
 
                 <p className="mt-6 max-w-lg text-fluid-p leading-relaxed opacity-70 sm:mt-8">
                   Schildern Sie uns kurz Ihr Vorhaben. Wir prüfen, ob Ihr Projekt zu unserem
-                  Anforderungsprofil passt und melden uns innerhalb von 24 Stunden mit einer
-                  unverbindlichen Ersteinschätzung.
+                  Anforderungsprofil passt.
                 </p>
 
                 <ul className="mt-8 space-y-3 border-t border-background/20 pt-6 text-sm font-medium opacity-80 sm:mt-12 sm:space-y-4 sm:pt-8">
@@ -317,8 +316,7 @@ export default function WebseitenPage() {
                 <div className="absolute left-0 top-0 h-[2px] w-full bg-gradient-to-r from-transparent via-foreground/20 to-transparent" />
                 <h3 className="mb-2 text-2xl font-bold">Projektanfrage starten</h3>
                 <p className="mb-6 text-sm text-muted-foreground sm:mb-8">
-                  Wählen Sie <strong>„Webseiten"</strong> als Leistung und Ihr ungefähres Budget.
-                  Wir melden uns zeitnah.
+                  Sprechen Sie uns auf Ihre Website und Ihr geplantes Budget an.
                 </p>
                 <ContactFormBase page_type={PAGE_TYPE} />
               </div>

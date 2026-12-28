@@ -1,3 +1,5 @@
+> Historischer Stand vor dem Einwilligungspilot. Die folgende Anleitung nicht für den Betrieb verwenden. Maßgeblich ist der [Consent-Vertrag](consent.md).
+
 # Plausible-Setup & QR-/UTM-Auswertung – smairys.de
 
 Praxisanleitung: Wie du Print-/QR-Kampagnen in Plausible auswertest, welche

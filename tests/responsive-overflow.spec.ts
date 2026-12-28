@@ -1,4 +1,22 @@
-import { test, expect } from "@playwright/test";
+import { test as base, expect } from "@playwright/test";
+
+const test = base.extend({
+  page: async ({ page, baseURL }, runTest) => {
+    if (!baseURL) throw new Error("Missing website base URL");
+    const origin = new URL(baseURL).origin;
+    let errors = 0;
+    let hdrRequests = 0;
+    page.on("pageerror", () => { errors++; });
+    await page.route("**/*", (route) => {
+      const url = new URL(route.request().url());
+      if (url.pathname.endsWith(".hdr")) hdrRequests++;
+      return url.origin === origin ? route.continue() : route.abort();
+    });
+    await runTest(page);
+    expect(errors, "unhandled page errors").toBe(0);
+    expect(hdrRequests, "unexpected HDR dependency").toBe(0);
+  },
+});
 
 const PUBLIC_ROUTES = [
   "/",
@@ -32,6 +50,17 @@ for (const route of PUBLIC_ROUTES) {
       page,
     }) => {
       await page.setViewportSize(viewport);
+      const noWebGL = route === "/leistungen" && viewport.width === 320;
+      if (noWebGL) {
+        await page.addInitScript(() => {
+          const proto = HTMLCanvasElement.prototype;
+          proto.getContext = new Proxy(proto.getContext, {
+            apply(target, canvas, args) {
+              return args[0] === "webgl2" ? null : Reflect.apply(target, canvas, args);
+            },
+          });
+        });
+      }
       await page.goto(route, { waitUntil: "networkidle" });
 
       const overflow = await page.evaluate(() => {
@@ -44,6 +73,18 @@ for (const route of PUBLIC_ROUTES) {
       expect(overflow, `horizontal overflow ${overflow}px`).toBeLessThanOrEqual(
         1,
       );
+      if (route === "/leistungen") {
+        await expect(page.locator("section[id^=service-] h2")).toHaveCount(4);
+        if (noWebGL) {
+          await expect(page.locator("#service-web .order-1 svg")).toBeVisible();
+          await expect(page.locator("#service-web canvas")).toHaveCount(0);
+        }
+        await page.locator('footer a[href="/kontakt"]').click();
+        await expect(page).toHaveURL("/kontakt");
+        for (const protocol of ["mailto:", "tel:"]) {
+          await expect(page.locator(`#kontakt a[href^="${protocol}"]`).first()).toBeVisible();
+        }
+      }
     });
   }
 }

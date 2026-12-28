@@ -2,6 +2,14 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  // Diese beiden Schalter werden beim Build festgelegt. Keine Zugangsdaten im Browser.
+  env: {
+    SMAIRYS_MARKETING_BUILD: String(process.env.VERCEL_ENV === "production"),
+    SMAIRYS_LOCAL_FORM_BUILD: String(
+      !process.env.VERCEL && !process.env.VERCEL_ENV &&
+      process.env.NEXT_PUBLIC_SMAIRYS_LOCAL_FORM === "test"
+    ),
+  },
   // ESLint nicht im Build mitlaufen lassen: Wir behalten die Lint-Suite
   // (npm run lint) als separaten Qualitäts-Check, blockieren damit aber
   // keine Production-Builds wegen reinen Style-/Cosmetic-Warnungen

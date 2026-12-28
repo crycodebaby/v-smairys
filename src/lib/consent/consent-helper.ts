@@ -1,25 +1,69 @@
-export type ConsentState = 'granted' | 'denied' | 'pending';
+// Eine Entscheidung pro Browser und Fassung. Keine Nutzer- oder Sitzungs-ID.
+const KEY = "smairys.statistics.v1";
+const DAY = 86_400_000;
+const today = () => Math.floor(Date.now() / DAY);
+export type Choice = "granted" | "denied";
+export type Decision = Choice | "pending" | "unavailable";
+let blocked = false;
+let channel: BroadcastChannel | undefined;
 
-const CONSENT_KEY = 'smairys_tracking_consent';
-
-export function getConsentState(): ConsentState {
-  if (typeof window === 'undefined') return 'pending';
-  
-  const saved = localStorage.getItem(CONSENT_KEY);
-  if (saved === 'granted' || saved === 'denied') {
-    return saved;
+export function decision(scope: string): Decision {
+  if (blocked) return "unavailable";
+  try {
+    const raw = localStorage.getItem(KEY);
+    if (!raw) return "pending";
+    const saved = JSON.parse(raw);
+    if (Number.isSafeInteger(saved?.day) && today() - saved.day >= 180) {
+      localStorage.removeItem(KEY);
+      return "pending";
+    }
+    if (!Number.isSafeInteger(saved?.day) || saved.day > today()) {
+      return "pending";
+    }
+    if (saved.choice === "denied") return "denied";
+    return saved.choice === "granted" && saved.scope === scope && scope
+      ? "granted" : "pending";
+  } catch {
+    return "unavailable";
   }
-  return 'pending';
 }
 
-export function setConsentState(state: 'granted' | 'denied') {
-  if (typeof window === 'undefined') return;
-  localStorage.setItem(CONSENT_KEY, state);
-  
-  // Optional: Trigger custom event for UI updates
-  window.dispatchEvent(new CustomEvent('consentChange', { detail: { state } }));
+export function choose(scope: string, choice: Choice) {
+  // Vor einer Änderung die alte Einwilligung sperren. Bei Fehler nie weiter messen.
+  blocked = true;
+  try {
+    localStorage.removeItem(KEY);
+    localStorage.setItem(KEY, JSON.stringify({ choice, day: today(), scope }));
+    blocked = false;
+    if (decision(scope) === choice) return true;
+  } catch { /* siehe unten */ }
+  blocked = true;
+  try { localStorage.removeItem(KEY); } catch { /* Browser blockiert den Speicher. */ }
+  try { channel?.postMessage("stop"); } catch { /* Kein Zugriff auf andere Tabs. */ }
+  return false;
 }
 
-export function hasConsent(): boolean {
-  return getConsentState() === 'granted';
+export function observeChoice(sync: () => void) {
+  try {
+    channel = new BroadcastChannel(KEY);
+    channel.onmessage = ({ data }) => {
+      if (data === "stop") {
+        blocked = true;
+        sync();
+      }
+    };
+  } catch { /* Der reguläre Abgleich erfolgt über das storage-Ereignis. */ }
+  function storage(event: StorageEvent) {
+    if (event.key === KEY || event.key === null) sync();
+  }
+  window.addEventListener("storage", storage);
+  window.addEventListener("pageshow", sync);
+  document.addEventListener("visibilitychange", sync);
+  return () => {
+    channel?.close();
+    channel = undefined;
+    window.removeEventListener("storage", storage);
+    window.removeEventListener("pageshow", sync);
+    document.removeEventListener("visibilitychange", sync);
+  };
 }

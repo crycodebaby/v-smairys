@@ -1,10 +1,10 @@
+import Tracking from "@/integrations/smairys.de/Tracking"
+import { statisticsConfig } from "@/integrations/smairys.de/config"
 import type { Metadata, Viewport } from "next"
 import { Inter } from "next/font/google"
 import "./globals.css"
 import { Footer } from "@/components/layout/Footer"
 import { ConditionalFooter } from "@/components/layout/ConditionalFooter"
-import { PlausibleAnalytics } from "@/components/analytics/PlausibleAnalytics"
-import { AttributionCapture } from "@/components/analytics/AttributionCapture"
 
 const inter = Inter({ subsets: ["latin"] })
 
@@ -91,10 +91,6 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode
 }>) {
-  // Plausible Analytics ist cookielos und privatsphärefreundlich und wird
-  // daher global ohne Consent-Banner geladen. GTM (falls später aktiviert)
-  // muss weiterhin hinter Consent laufen.
-
   return (
     <html lang="de" className="scroll-smooth">
       <body className={`${inter.className} min-h-screen antialiased flex flex-col`}>
@@ -102,8 +98,7 @@ export default function RootLayout({
         <ConditionalFooter>
           <Footer />
         </ConditionalFooter>
-        <AttributionCapture />
-        <PlausibleAnalytics />
+        <Tracking config={statisticsConfig()} />
       </body>
     </html>
   )

@@ -58,7 +58,7 @@ export function ContactFormSection({
   contactLocation,
   kicker = "Initiative ergreifen",
   title = "Ihre digitale Infrastruktur. Auf höchstem Niveau.",
-  description = "Füllen Sie das Formular aus, um eine unverbindliche Projektbewertung zu erhalten. Wir prüfen Ihre Anfrage und melden uns mit einer Ersteinschätzung.",
+  description = "Rufen Sie uns an oder schreiben Sie uns eine E-Mail für eine unverbindliche Projektbewertung.",
   withStandards = true,
   withAvailabilityNote = true,
   showBookingCard = false,

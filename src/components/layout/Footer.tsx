@@ -1,3 +1,4 @@
+import { PrivacySettings } from "@/components/analytics/PrivacySettings";
 import React from "react";
 import Link from "next/link";
 import { Container } from "../ui/Container";
@@ -93,7 +94,8 @@ export function Footer() {
           <div>
             &copy; {new Date().getFullYear()} {SITE.legalName}. Alle Rechte vorbehalten.
           </div>
-          <div className="flex items-center gap-6">
+          <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-1">
+            <PrivacySettings />
             <FooterLink href="/impressum" inline>
               Impressum
             </FooterLink>

@@ -1,3 +1,5 @@
+> Historischer Stand vor dem Einwilligungspilot. Die folgende Anleitung nicht für den Betrieb verwenden. Maßgeblich ist der [Consent-Vertrag](consent.md).
+
 # Plausible Goals & Custom Events
 
 Quelle der Wahrheit ist `src/lib/tracking/event-names.ts`. Plausible-Goal-Namen

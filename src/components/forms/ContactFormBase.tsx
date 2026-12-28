@@ -1,9 +1,7 @@
 'use client';
 
-import React, { useState, useEffect, useId } from 'react';
-import { dispatchEvent } from '@/lib/tracking/events';
-import { TRACKING_EVENTS } from '@/lib/tracking/event-names';
-import { getLeadAttribution, type LeadAttribution } from '@/lib/attribution/attribution';
+import React, { useState, useId } from 'react';
+import { PhoneCallButton, EmailButton } from '@/components/contact/ContactActions';
 
 type ServiceType = 'Webseiten' | 'SEO' | 'Ads';
 
@@ -17,30 +15,32 @@ interface FormData {
   honeypot: string; // Anti-Spam
 }
 
-interface SubmitPayload extends FormData {
-  attribution: LeadAttribution;
-  submitted_at: string;
+
+function readLock(key: string) {
+  try { return sessionStorage.getItem(key); } catch { return null; }
+}
+function writeLock(key: string, value: string) {
+  try { sessionStorage.setItem(key, value); } catch { /* Optional. */ }
 }
 
-const FORM_ID = 'contact_lead_gen_01';
 const SUBMIT_LOCK_KEY = 'smairys_form_submitted_session';
 
-/**
- * Wiederverwendbares Kontaktformular.
- *
- * - State, Validierung (HTML5), Honeypot, Server-API, Tracking-Logik bleiben
- *   funktional unverändert (kompatibel zu `/api/contact`).
- * - Visuell auf Glass-Theme + Brand-Akzent gehoben:
- *   - dark Inputs mit border-Hover in Brand
- *   - Focus-Ring in Brand-Glow
- *   - Brand-Submit-Button
- *   - Success-/Error-Cards mit Brand- bzw. Rose-Border
- *
- * Tracking-Events: `form_start`, `form_submit_success`, `form_submit_error`.
- * Auf internen Routen sind die `dispatchEvent`-Aufrufe no-op
- * (Plausible-Exclusion in `analytics-config`).
- */
-export const ContactFormBase: React.FC<{ page_type: string }> = ({ page_type }) => {
+export const ContactFormBase: React.FC<{ page_type: string }> = () => {
+  if (process.env.SMAIRYS_LOCAL_FORM_BUILD !== 'true') {
+    return (
+      <div className="space-y-4 rounded-xl border border-border p-6">
+        <p>Sie erreichen uns telefonisch oder per E-Mail.</p>
+        <div className="flex flex-wrap gap-3">
+          <PhoneCallButton location="kontakt" />
+          <EmailButton location="kontakt" />
+        </div>
+      </div>
+    );
+  }
+  return <TestForm />;
+};
+
+function TestForm() {
   const [formData, setFormData] = useState<FormData>({
     name: '',
     email: '',
@@ -58,13 +58,6 @@ export const ContactFormBase: React.FC<{ page_type: string }> = ({ page_type }) 
   const uid = useId();
   const id = (k: string) => `${uid}-${k}`;
 
-  useEffect(() => {
-    const lock = sessionStorage.getItem(`${FORM_ID}_started`);
-    if (!lock) {
-      sessionStorage.setItem(`${FORM_ID}_started`, 'true');
-      dispatchEvent({ event_name: TRACKING_EVENTS.FORM_START, form_id: FORM_ID, page_type });
-    }
-  }, [page_type]);
 
   const getBudgetOptions = (service: ServiceType) => {
     switch (service) {
@@ -83,8 +76,8 @@ export const ContactFormBase: React.FC<{ page_type: string }> = ({ page_type }) 
     e.preventDefault();
     if (status === 'loading') return;
 
-    if (sessionStorage.getItem(SUBMIT_LOCK_KEY)) {
-      setErrorMessage('Formular wurde bereits erfolgreich gesendet.');
+    if (readLock(SUBMIT_LOCK_KEY)) {
+      setErrorMessage('Test wurde bereits angenommen.');
       setStatus('error');
       return;
     }
@@ -92,45 +85,28 @@ export const ContactFormBase: React.FC<{ page_type: string }> = ({ page_type }) 
     setStatus('loading');
     setErrorMessage('');
 
-    const payload: SubmitPayload = {
-      ...formData,
-      attribution: getLeadAttribution(),
-      submitted_at: new Date().toISOString(),
-    };
-
     try {
       const res = await fetch('/api/contact', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload),
+        referrerPolicy: 'origin',
+        body: JSON.stringify(formData),
       });
 
-      if (!res.ok) {
-        const errorData = await res.json();
+      const errorData = await res.json();
+      if (res.status !== 200 || errorData.testAccepted !== true) {
         throw new Error(errorData.message || 'Ein Fehler ist aufgetreten.');
       }
 
       setStatus('success');
-      sessionStorage.setItem(SUBMIT_LOCK_KEY, 'true');
+      writeLock(SUBMIT_LOCK_KEY, 'true');
 
-      dispatchEvent({
-        event_name: TRACKING_EVENTS.FORM_SUBMIT_SUCCESS,
-        form_id: FORM_ID,
-        page_type,
-        service_name: formData.service,
-        budget_range: formData.budget_range,
-      });
     } catch (err: unknown) {
+      window.dispatchEvent(new Event('smairys:form-failed'));
       const message = err instanceof Error ? err.message : 'Ein unerwarteter Fehler ist aufgetreten.';
       setStatus('error');
       setErrorMessage(message);
 
-      dispatchEvent({
-        event_name: TRACKING_EVENTS.FORM_SUBMIT_ERROR,
-        form_id: FORM_ID,
-        page_type,
-        service_name: formData.service,
-      });
     }
   };
 
@@ -145,7 +121,8 @@ export const ContactFormBase: React.FC<{ page_type: string }> = ({ page_type }) 
     'focus:border-brand/60 focus:outline-none focus:ring-2 focus:ring-brand-glow/40';
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-5" noValidate>
+    <form data-smairys-form="" onSubmit={handleSubmit} className="space-y-5" noValidate>
+      <p>Lokaler Test ohne E-Mail-Versand. Bitte nur pilot@example.invalid verwenden.</p>
       {/* Honeypot */}
       <input
         type="text"
@@ -270,7 +247,7 @@ export const ContactFormBase: React.FC<{ page_type: string }> = ({ page_type }) 
           aria-hidden="true"
           className="pointer-events-none absolute inset-x-6 top-0 h-px bg-gradient-to-r from-transparent via-white/40 to-transparent"
         />
-        {status === 'loading' ? 'Sendet…' : 'Kostenlos anfragen'}
+        {status === 'loading' ? 'Sendet…' : 'Testanfrage prüfen'}
         {status !== 'loading' && (
           <span
             aria-hidden="true"
@@ -346,11 +323,10 @@ function SuccessPanel() {
         </svg>
       </div>
       <h3 className="text-lg font-semibold tracking-tight text-foreground">
-        Vielen Dank.
+        Testannahme bestätigt.
       </h3>
       <p className="mx-auto mt-2 max-w-sm text-sm leading-relaxed text-muted-foreground">
-        Ihre Anfrage ist eingegangen. Wir melden uns innerhalb von 24 Stunden mit
-        einer ersten Einschätzung – Mo–Fr.
+        Es wurde keine E-Mail versendet.
       </p>
     </div>
   );

@@ -1,13 +1,4 @@
-/**
- * Zentral verwaltete Liste an Pfaden, die niemals in Plausible landen sollen.
- *
- * Sowohl als String-Liste (für das Plausible-`data-exclude`-Attribut) als auch
- * als reine Pfad-Prefix-Liste für client-seitige Guards in `lib/analytics.ts`.
- *
- * Wenn du eine neue interne Route ergänzt (z. B. `/intern/leads`), brauchst
- * du nur diesen einen Wert zu erweitern.
- */
-
+// Ausgeschlossene interne Bereiche und Login behalten ihr eigenes Layout.
 export const ANALYTICS_EXCLUDED_PATHS = [
   "/intern/*",
   "/kundenlogin",
@@ -31,10 +22,3 @@ export function isAnalyticsExcludedPath(pathname: string): boolean {
   }
   return false;
 }
-
-/**
- * Wert für das Plausible-`data-exclude`-Attribut. Plausible nutzt ein eigenes
- * Globbing-Format (kommagetrennte Patterns mit `*`-Wildcards). Wir liefern
- * exakt das, was im Snippet stehen muss.
- */
-export const PLAUSIBLE_EXCLUDE_ATTRIBUTE = ANALYTICS_EXCLUDED_PATHS.join(", ");

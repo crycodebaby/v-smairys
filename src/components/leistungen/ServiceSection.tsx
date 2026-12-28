@@ -3,7 +3,8 @@
 
 import dynamic from "next/dynamic";
 import { motion } from "framer-motion";
-import { Check } from "lucide-react";
+import { Check, Orbit, Layers, Radar, Box } from "lucide-react";
+import { Component } from "react";
 
 const ServiceFigure3D = dynamic(
   () => import("@/components/leistungen/ServiceFigure3D"),
@@ -19,6 +20,47 @@ const ServiceFigure3D = dynamic(
 );
 
 type Variant = "web" | "jpp" | "seo" | "hosting";
+
+// Ein fehlender Grafiktreiber oder ein fehlerhafter 3D-Chunk betrifft nur die Illustration.
+class ServiceIllustration extends Component<{ variant: Variant }> {
+  state = { render3D: false };
+
+  componentDidMount() {
+    if (supportsWebGL()) this.setState({ render3D: true });
+  }
+
+  static getDerivedStateFromError() {
+    return { render3D: false };
+  }
+
+  render() {
+    const { variant } = this.props;
+    if (this.state.render3D) return <ServiceFigure3D variant={variant} />;
+    const Icon = { web: Orbit, jpp: Layers, seo: Radar, hosting: Box }[variant];
+    return (
+      <div
+        aria-hidden
+        className="grid h-[240px] place-items-center text-[#d47115]/70 sm:h-[280px] md:h-[320px] lg:h-[360px]"
+      >
+        <Icon size={132} strokeWidth={0.65} />
+      </div>
+    );
+  }
+}
+
+// Fiber initialisiert WebGL asynchron. Ein Fehler dabei erreicht keine React-Fehlergrenze.
+let webGLAvailable: boolean | undefined;
+function supportsWebGL() {
+  if (webGLAvailable !== undefined) return webGLAvailable;
+  try {
+    const gl = document.createElement("canvas").getContext("webgl2");
+    webGLAvailable = !!gl;
+    gl?.getExtension("WEBGL_lose_context")?.loseContext();
+  } catch {
+    webGLAvailable = false;
+  }
+  return webGLAvailable;
+}
 
 type Props = {
   id: string;
@@ -51,7 +93,7 @@ export default function ServiceSection({
         <div className="grid grid-cols-1 gap-6 rounded-2xl border border-border/60 bg-card/80 p-5 shadow-sm sm:p-8 md:grid-cols-2 md:gap-8">
           {/* 3D oben auf Mobile, rechts auf Desktop */}
           <div className="order-1 md:order-2">
-            <ServiceFigure3D variant={variant} />
+            <ServiceIllustration variant={variant} />
           </div>
 
           {/* Text */}

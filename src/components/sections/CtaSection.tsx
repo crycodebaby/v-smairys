@@ -23,7 +23,7 @@ export function CtaSection() {
             </h2>
             
             <p className="mt-8 text-fluid-p opacity-80 leading-relaxed max-w-lg">
-              Füllen Sie das Formular aus, um eine unverbindliche Projektbewertung zu erhalten. Wir prüfen Ihre Anfrage und melden uns innerhalb von 24 Stunden mit einer Ersteinschätzung.
+              Rufen Sie uns an oder schreiben Sie uns eine E-Mail für eine unverbindliche Projektbewertung. Wir prüfen Ihre Anfrage und melden uns innerhalb von 24 Stunden mit einer Ersteinschätzung.
             </p>
             
             {/* Trust Badges Minimal */}

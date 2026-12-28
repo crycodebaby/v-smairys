@@ -20,7 +20,7 @@ export default function KontaktPage() {
           contactLocation="kontakt"
           kicker="Initiative ergreifen"
           title="Lassen Sie uns über Ihre Architektur sprechen."
-          description="Wir bewerten Ihr Projektvorhaben unverbindlich und transparent. Hinterlassen Sie Ihre Eckdaten – wir melden uns innerhalb von 24 Stunden mit einer ersten Einschätzung."
+          description="Besprechen Sie Ihr Projekt mit uns am Telefon oder schicken Sie uns Ihre Fragen per E-Mail."
           withStandards
           withAvailabilityNote
         />

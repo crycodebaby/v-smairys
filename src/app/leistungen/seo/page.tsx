@@ -327,7 +327,7 @@ export default function SEOPage() {
                 <div className="absolute left-0 top-0 h-[2px] w-full bg-gradient-to-r from-transparent via-foreground/20 to-transparent" />
                 <h3 className="mb-2 text-2xl font-bold">SEO-Audit anfordern</h3>
                 <p className="mb-6 text-sm text-muted-foreground sm:mb-8">
-                  Wählen Sie <strong>„SEO"</strong> als Leistung und Ihr ungefähres Monatsbudget.
+                  Besprechen Sie mit uns Ihre SEO-Ziele und Ihr Monatsbudget.
                 </p>
                 <ContactFormBase page_type={PAGE_TYPE} />
               </div>

@@ -2,8 +2,6 @@
 
 import React, { forwardRef } from 'react';
 import Link from 'next/link';
-import { dispatchEvent } from '@/lib/tracking/events';
-import { TRACKING_EVENTS } from '@/lib/tracking/event-names';
 
 export interface TrackedButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   cta_id: string;
@@ -25,37 +23,28 @@ export interface TrackedButtonProps extends React.ButtonHTMLAttributes<HTMLButto
 
 export const TrackedButton = forwardRef<HTMLButtonElement, TrackedButtonProps>(({
   cta_id,
-  cta_label,
-  cta_position,
-  page_type,
-  service_name,
   href,
   external,
   onClick,
   children,
-  ...props
+  ...rest
 }, ref) => {
-  const fireTracking = () => {
-    dispatchEvent({
-      event_name: TRACKING_EVENTS.CTA_CLICK,
-      page_type,
-      cta_id,
-      cta_label,
-      cta_position,
-      service_name,
-    });
-  };
-
+  // Alte Beschriftungen sind weder DOM-Attribute noch Statistikdaten.
+  const props: Partial<TrackedButtonProps> = { ...rest };
+  delete props.cta_label;
+  delete props.cta_position;
+  delete props.page_type;
+  delete props.service_name;
+  const action = cta_id ? 'cta_click' : undefined;
   // ── Link-Variante: navigiert UND trackt ────────────────────────────────────
   if (href) {
     const handleLinkClick: React.MouseEventHandler<HTMLAnchorElement> = (e) => {
-      fireTracking();
       onClick?.(e as unknown as React.MouseEvent<HTMLButtonElement>);
     };
 
     // Nur element-neutrale, auf <a> gültige Attribute weiterreichen.
     const { className, id, style, title, tabIndex } = props;
-    const shared = { className, id, style, title, tabIndex };
+    const shared = { 'data-smairys-event': action, className, id, style, title, tabIndex };
 
     const isExternal =
       external || href.startsWith('http://') || href.startsWith('https://');
@@ -97,12 +86,11 @@ export const TrackedButton = forwardRef<HTMLButtonElement, TrackedButtonProps>((
 
   // ── Button-Variante: unverändertes Verhalten ────────────────────────────────
   const handleClick = (e: React.MouseEvent<HTMLButtonElement>) => {
-    fireTracking();
     onClick?.(e);
   };
 
   return (
-    <button ref={ref} onClick={handleClick} {...props}>
+    <button data-smairys-event={action} ref={ref} onClick={handleClick} {...props}>
       {children}
     </button>
   );

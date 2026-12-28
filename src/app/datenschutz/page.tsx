@@ -1,3 +1,4 @@
+import { PrivacySettings } from '@/components/analytics/PrivacySettings';
 import React from 'react';
 import { Section } from '@/components/ui/Section';
 import { Container } from '@/components/ui/Container';
@@ -44,51 +45,71 @@ export default function DatenschutzPage() {
             </address>
           </section>
 
-          <section>
-            <h2 className="text-foreground text-xl font-bold mb-4">3. Datenerfassung auf dieser Website (Tracking, Analytics)</h2>
+          <section id="statistik" className="scroll-mt-24 space-y-4">
+            <h2 className="text-foreground text-xl font-bold">3. Ihre Wahl zur Webstatistik</h2>
             <p>
-              Für die Auswertung unserer Marketing-, Such- und Print-Kampagnen
-              setzen wir eine bewusst cookielose, privatsphärefreundliche
-              Analyse-Lösung ein. Es findet weder ein Cross-Site-Tracking
-              statt, noch werden personenbezogene Profile aufgebaut.
+              Die Website funktioniert ohne optionale Statistik. Erst wenn Sie „Statistik erlauben“
+              wählen, messen wir auf smairys.de die Nutzung mit den im Auswahlfenster genannten
+              Diensten. Wir möchten verstehen, welche Seiten und Kontaktwege genutzt werden,
+              um unser regionales Werbe- und Dienstleistungsangebot zu verbessern.
+              Rechtsgrundlage der optionalen Verarbeitung ist Ihre Einwilligung nach
+              Art. 6 Abs. 1 Buchst. a DSGVO.
             </p>
-
-            <h3 className="text-foreground text-lg font-semibold mt-8 mb-3">3.1 Plausible Analytics</h3>
             <p>
-              Wir nutzen <strong>Plausible Analytics</strong> zur anonymisierten, privatsphärefreundlichen
-              Auswertung der Nutzung unserer Website. Plausible setzt keine Cookies und legt keine
-              individuellen Nutzerprofile an. Es findet kein geräte- oder seitenübergreifendes
-              Wiedererkennen einzelner Besucherinnen und Besucher statt.
+              Mit „Ablehnen“ können Sie die Einwilligung jederzeit für die Zukunft widerrufen.
+              Bereits erfolgte Verarbeitungen bleiben davon unberührt. Die Einstellung gilt für
+              diesen Browser auf diesem Gerät und lässt sich auch im Seitenfuß öffnen.
             </p>
-            <p className="mt-4">
-              Erhoben werden ausschließlich aggregierte, nicht-personenbezogene Nutzungsdaten – darunter
-              insbesondere die aufgerufene Seite, das Herkunftsland (auf Länderebene), die Art des
-              verwendeten Endgeräts und des Browsers sowie die ungefähre Verweildauer. IP-Adressen
-              werden nicht gespeichert; sie dienen Plausible ausschließlich kurzzeitig zur technischen
-              Verarbeitung und werden nicht zur Identifikation einzelner Personen verwendet.
+            <PrivacySettings />
+            <h3 className="text-foreground text-lg font-semibold">So merken wir uns die Entscheidung</h3>
+            <p>
+              Im lokalen Websitespeicher halten wir ausschließlich die Wahl, den Tag,
+              die Fassung und den Umfang der Auswahl fest. Dafür vergeben wir keine Besucher-ID.
+              Die Entscheidung gilt bis zu 180 Tage. Nach Ablauf, Löschung der Websitedaten
+              oder einer relevanten Änderung der erteilten Freigabe ist eine neue Zustimmung nötig.
+              Eine fehlende oder nicht lesbare Entscheidung erlaubt keine Statistik.
             </p>
-            <p className="mt-4">
-              Zweck der Verarbeitung ist die kontinuierliche Verbesserung unserer Website, die
-              Auswertung von Marketing- und Print-Kampagnen sowie die technische Optimierung der
-              Auslieferung. Ergänzend erheben wir intern aggregierte Klick-Ereignisse auf zentralen
-              Schaltflächen und Kontaktelementen (z. B. Telefon-, E-Mail- und Terminbuchungs-Links),
-              um Nutzungsverhalten in Summe zu verstehen – ebenfalls ohne Personenbezug und ohne
-              Cookies.
+            <h3 className="text-foreground text-lg font-semibold">Welche Angaben übertragen werden</h3>
+            <p>
+              Erfasst werden Aufrufe freigegebener öffentlicher Seiten und Klicks auf
+              Schaltflächen, Telefon-, E-Mail- und Terminlinks. Wir übermitteln dafür nur den
+              festen Seitenpfad, die Website-Kennung und gegebenenfalls die Art des Klicks.
+              Die Statistik erhält keine Formularinhalte, Kontaktziele, Suchparameter,
+              Kampagnenkennungen, URL-Fragmente oder Verweise auf die vorherige Seite.
+              Wir speichern keine erste oder letzte Werbequelle im Browser.
+              Ein Klick ist kein Nachweis eines Versands oder einer Buchung.
             </p>
-            <p className="mt-4">
-              Weiterführende Informationen zu Plausible finden Sie unter{" "}
-              <a
-                href="https://plausible.io/data-policy"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="underline hover:text-foreground transition-colors"
-              >
-                plausible.io/data-policy
-              </a>
-              .
+            <h3 className="text-foreground text-lg font-semibold">Umami über Cloudflare</h3>
+            <p>
+              Ist Umami in Ihrer Auswahl enthalten, laufen die Messanfragen über
+              track.smairys.de und den Netzwerk- und Schutzdienst Cloudflare zu unserer
+              selbst betriebenen Statistik. Cloudflare verarbeitet dabei insbesondere IP-Adresse
+              und technische Verbindungsdaten. Umami verwendet IP-Adresse und Browserkennung
+              (User-Agent), um Aufrufe einer Sitzung zuzuordnen. Für Ereignisse und Sitzungen
+              planen wir eine Höchstdauer von 90 Tagen. Sicherungskopien werden gesondert für
+              30 Sicherungstage vorgehalten. Im Pilot erstellen wir keine dauerhaften Berichtsstände.
+            </p>
+            <a href="https://www.cloudflare.com/de-de/privacypolicy/" rel="noreferrer" className="block underline">Datenschutzhinweise von Cloudflare</a>
+            <h3 className="text-foreground text-lg font-semibold">Plausible Analytics</h3>
+            <p>
+              Ist Plausible in Ihrer Auswahl enthalten, senden wir die Ereignisse separat
+              direkt an plausible.io. Plausible verarbeitet die öffentliche Seitenadresse ohne
+              Zusätze sowie IP-Adresse und Browserkennung. Laut Anbieter dient ein täglich
+              wechselnder Prüfwert der Zählung von Besuchen. Die Statistikdaten werden in der EU
+              verarbeitet und grundsätzlich für die Laufzeit des Abonnements gespeichert.
+              Die für Umami geplante Frist gilt dort nicht.
+            </p>
+            <a href="https://plausible.io/data-policy" rel="noreferrer" className="block underline">Datenverarbeitung bei Plausible</a>
+            <h3 className="text-foreground text-lg font-semibold">Auslieferung und Kontakt</h3>
+            <p>
+              Unabhängig von der Statistik verarbeitet unser Hosting-Dienst Vercel
+              technische Anfragedaten wie IP-Adresse und angeforderten Pfad, um die Seiten
+              bereitzustellen. Ein Klick auf Telefon oder E-Mail öffnet Ihre jeweilige Anwendung.
+              Bei einem Wechsel zur Terminbuchung wird eine Verbindung zu Google Calendar aufgebaut.
+              Die Website versendet keine Kontaktformulare.
             </p>
           </section>
-          
+
           <section>
             <h2 className="text-foreground text-xl font-bold mb-4">4. Ihre Rechte</h2>
             <p>
