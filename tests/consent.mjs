@@ -7,16 +7,30 @@ import { chromium, firefox, webkit } from "@playwright/test";
 
 const origin = "http://127.0.0.1:3221";
 const sink = "http://127.0.0.1:3222";
-const key = "smairys.statistics.v1";
+const key = "smairys.statistics.v2";
 const view = ["pageview", "pageview"];
 const wait = (ms) => new Promise(resolve => setTimeout(resolve, ms));
 
 export async function check(engine, mode = "test", capture) {
+  const host = {
+    test:origin, preview:"https://smairys.de", alias:"https://alias.invalid",
+    www:"https://www.smairys.de", "wrong-site":"https://smairys.de", production:"https://smairys.de",
+  }[mode];
+  assert(host,"Unknown test profile");
   const browser = await engine.launch({ headless: true });
-  const context = await browser.newContext({serviceWorkers:"block", viewport:{width:390,height:844}});
+  const context = await browser.newContext({
+    serviceWorkers:"block", viewport:{width:390,height:844},
+    storageState:{cookies:[],origins:[{origin:host,localStorage:[{
+      name:"smairys.statistics.v1",
+      value:JSON.stringify({choice:"granted",day:Math.floor(Date.now()/86400000),
+        scope:mode==="test" ? "test-umami-plausible" : "live-umami-plausible"}),
+    }]}]},
+  });
   const events = [], errors = [];
   let offline = false;
-  const host = mode === "test" ? origin : mode === "preview" ? "https://smairys.de" : "https://alias.invalid";
+  await context.routeWebSocket("**/*", socket => {
+    errors.push("unexpected WebSocket"); return socket.close();
+  });
   const routes = ["/","/kontakt","/leistungen","/datenschutz","/leistungen/seo","/leistungen/webseiten","/leistungen/google-ads","/projekte","/ueber-uns","/impressum"];
   await context.route("**/*", async r => {
     const req = r.request(), url = new URL(req.url()), p = decodeURIComponent(url.pathname);
@@ -79,7 +93,7 @@ export async function check(engine, mode = "test", capture) {
   page.setDefaultTimeout(7500);
   try {
     await go(page,"/");
-    if (mode !== "test") {
+    if (mode !== "test" && mode !== "production") {
       await page.evaluate(k=>localStorage.setItem(k,JSON.stringify({choice:"granted",day:Math.floor(Date.now()/86400000),scope:"live-umami-plausible"})),key);
       await page.reload(); await settings(page);
       await page.getByText(/optionale Statistik deaktiviert/).waitFor();
@@ -87,6 +101,22 @@ export async function check(engine, mode = "test", capture) {
       return;
     }
     await button(page,"Ablehnen").waitFor();
+    await expected([],"old decision must not authorize internal reports");
+    assert.equal(await page.evaluate(()=>localStorage.getItem("smairys.statistics.v1")),null);
+    await page.getByText(/Umami und Plausible.*Für interne Berichte speichern wir zusammengefasste Nutzungszahlen bis zu zwölf Kalendermonate nach Ende des Berichtszeitraums\./).waitFor();
+    const saved = async (choice,scope) => {
+      const state = await page.evaluate(k=>JSON.parse(localStorage.getItem(k)),key);
+      assert.deepEqual(state,{choice,scope,day:Math.floor(Date.now()/86400000)});
+    };
+    if (mode === "production") {
+      await accept(page);
+      await saved("granted","live-umami-plausible");
+      await clickMail(page); await expected([],"bot protection");
+      await settings(page); await deny(page);
+      await saved("denied","live-umami-plausible");
+      await page.reload(); await clickMail(page); await expected([],"revoked");
+      return;
+    }
     for(const width of [320,390,1280]){
       await page.setViewportSize({width,height:844}); await wait(100);
       const left = await button(page,"Ablehnen").boundingBox(), right = await button(page,"Statistik erlauben").boundingBox();
@@ -98,9 +128,11 @@ export async function check(engine, mode = "test", capture) {
     await clickMail(page);
     assert.equal(await page.evaluate(()=>localStorage.length+sessionStorage.length),0);
     await expected([],"no initial contact");
-    await deny(page); await page.reload(); await clickMail(page);
+    await deny(page); await saved("denied","test-umami-plausible");
+    await page.reload(); await clickMail(page);
     await expected([],"denied after reload");
     await settings(page); await accept(page);
+    await saved("granted","test-umami-plausible");
     await expected(view,"consent");
     await page.reload(); await expected(view,"reload");
     await page.evaluate(()=>{window.spaCheck = true});

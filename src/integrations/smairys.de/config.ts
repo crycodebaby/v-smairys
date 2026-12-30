@@ -3,6 +3,7 @@ export type Pilot = {
   endpoint: string;
   site: string;
 };
+const liveSite = "aedc8101-8727-4b98-9329-4eb529330834";
 export const paths = [
   "/",
   "/kontakt",
@@ -42,6 +43,7 @@ export function pilotConfig(
     return null;
   if (
     environment === "live" &&
+    site === liveSite &&
     env.VERCEL_ENV === "production" &&
     env.SMAIRYS_RELEASE === "approved" &&
     endpoint === "https://track.smairys.de/api/track"
@@ -69,7 +71,8 @@ export function statisticsConfig(env: NodeJS.ProcessEnv = process.env): Statisti
   const local = pilot?.environment === "test";
   const plausible = local && env.SMAIRYS_PLAUSIBLE_RELEASE === "test"
     ? new URL("/api/event", pilot.endpoint).href
-    : env.VERCEL_ENV === "production" && env.SMAIRYS_PLAUSIBLE_RELEASE === "approved" &&
+    : env.VERCEL_ENV === "production" && env.SMAIRYS_SITE === liveSite &&
+      env.SMAIRYS_PLAUSIBLE_RELEASE === "approved" &&
       env.NEXT_PUBLIC_PLAUSIBLE_DOMAIN === "smairys.de"
       ? "https://plausible.io/api/event" : null;
   if (!pilot && !plausible) return null;

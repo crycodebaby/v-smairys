@@ -112,7 +112,7 @@ export default function Tracking({ config }: { config: Statistics | null }) {
           <p className="mt-2 text-sm leading-relaxed text-neutral-300">
             Mit Ihrer Zustimmung erfassen {services} Seitenaufrufe und Klicks.
             So verstehen wir die Nutzung und verbessern unser regionales Werbe- und Dienstleistungsangebot.
-            Dabei werden IP-Adresse und Browserdaten verarbeitet.
+            Dabei werden IP-Adresse und Browserdaten verarbeitet. Für interne Berichte speichern wir zusammengefasste Nutzungszahlen bis zu zwölf Kalendermonate nach Ende des Berichtszeitraums.
           </p>
           <p className="mt-3 text-sm leading-relaxed text-neutral-300">
             Ihre Wahl gilt bis zu 180 Tage in diesem Browser. Widerruf jederzeit unter „Datenschutzeinstellungen“.{" "}

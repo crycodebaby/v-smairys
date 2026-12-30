@@ -1,5 +1,5 @@
 // Eine Entscheidung pro Browser und Fassung. Keine Nutzer- oder Sitzungs-ID.
-const KEY = "smairys.statistics.v1";
+const KEY = "smairys.statistics.v2";
 const DAY = 86_400_000;
 const today = () => Math.floor(Date.now() / DAY);
 export type Choice = "granted" | "denied";
@@ -10,6 +10,7 @@ let channel: BroadcastChannel | undefined;
 export function decision(scope: string): Decision {
   if (blocked) return "unavailable";
   try {
+    if (localStorage.getItem("smairys.statistics.v1") !== null) localStorage.removeItem("smairys.statistics.v1");
     const raw = localStorage.getItem(KEY);
     if (!raw) return "pending";
     const saved = JSON.parse(raw);

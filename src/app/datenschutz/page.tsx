@@ -91,7 +91,12 @@ export default function DatenschutzPage() {
               Wir prüfen viertelstündlich, welche Ereignisse älter als 90 Tage sind, und löschen diese.
               Ältere Sitzungen werden entfernt, sobald ihnen keine jüngeren Ereignisse mehr zugeordnet sind.
               Bereits gelöschte Daten können noch in Sicherungskopien enthalten sein. Diese bewahren
-              wir getrennt für 30 Sicherungstage auf. Im Pilot erstellen wir keine dauerhaften Berichtsstände.
+              wir getrennt für 30 Sicherungstage auf. Für die interne Auswertung können wir
+              zusammengefasste Umami-Zahlen zu Seitenaufrufen und Interaktionen in Berichte aufnehmen.
+              Diese enthalten keine einzelnen Besuche, IP-Adressen oder Formulareingaben.
+              Wir löschen die Berichte einschließlich aller Fassungen und Freigaben zwölf Kalendermonate
+              nach Ende des Berichtszeitraums. Eine Überarbeitung verlängert diese Frist nicht.
+              Für Sicherungskopien gilt die gesonderte Frist.
             </p>
             <a href="https://www.cloudflare.com/de-de/privacypolicy/" rel="noreferrer" className="block underline">Datenschutzhinweise von Cloudflare</a>
             <h3 className="text-foreground text-lg font-semibold">Plausible Analytics</h3>
