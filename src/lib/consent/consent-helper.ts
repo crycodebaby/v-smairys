@@ -30,10 +30,11 @@ export function decision(scope: string): Decision {
 }
 
 export function choose(scope: string, choice: Choice) {
-  // Vor einer Änderung die alte Einwilligung sperren. Bei Fehler nie weiter messen.
+  // Eine Bestätigung verlängert die bestehende Wahl nicht. Änderungen ersetzen
+  // den Wert in einem Schritt, damit andere Tabs keinen leeren Zwischenstand sehen.
+  if (decision(scope) === choice) return true;
   blocked = true;
   try {
-    localStorage.removeItem(KEY);
     localStorage.setItem(KEY, JSON.stringify({ choice, day: today(), scope }));
     blocked = false;
     if (decision(scope) === choice) return true;
@@ -44,7 +45,7 @@ export function choose(scope: string, choice: Choice) {
   return false;
 }
 
-export function observeChoice(sync: () => void) {
+export function observeChoice(sync: (event?: Event) => void) {
   try {
     channel = new BroadcastChannel(KEY);
     channel.onmessage = ({ data }) => {
@@ -58,12 +59,14 @@ export function observeChoice(sync: () => void) {
     if (event.key === KEY || event.key === null) sync();
   }
   window.addEventListener("storage", storage);
+  window.addEventListener("focus", sync);
   window.addEventListener("pageshow", sync);
   document.addEventListener("visibilitychange", sync);
   return () => {
     channel?.close();
     channel = undefined;
     window.removeEventListener("storage", storage);
+    window.removeEventListener("focus", sync);
     window.removeEventListener("pageshow", sync);
     document.removeEventListener("visibilitychange", sync);
   };

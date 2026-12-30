@@ -68,28 +68,52 @@ export async function check(engine, mode = "test", capture) {
   });
   context.on("page", page => page.on("pageerror", () => errors.push("page error")));
   await context.addInitScript(() => {
+    // Der serverseitige Button kann vor dem Empfänger seines Events sichtbar sein.
+    const listen = window.addEventListener;
+    window.addEventListener = function (type,...args) {
+      listen.call(this,type,...args);
+      if (type==="smairys:privacy") {
+        window.privacyReady = true;
+        window.addEventListener = listen;
+      }
+    };
     document.addEventListener("click", e => {
       if(e.target.closest('a[href^="mailto:"], a[href^="tel:"], a[href^="https:"]')) e.preventDefault();
     }, true);
   });
   const page = await context.newPage();
   const button = (p,name)=>p.getByRole("button",{name,exact:true}).first();
-  const settings = p=>button(p,"Datenschutzeinstellungen").click();
+  const hydrated = p=>p.waitForFunction(()=>window.privacyReady);
+  const settings = async p=>{await hydrated(p); await button(p,"Datenschutzeinstellungen").click()};
   const accept = p=>button(p,"Statistik erlauben").click();
   const deny = p=>button(p,"Ablehnen").click();
   const clickMail = p=>p.locator('a[href^="mailto:"]').first().evaluate(a=>a.click());
   const go = async (p,route) => {
     await p.goto(host+route+"?utm_source=synthetic&private=discard#fragment",{waitUntil:"load"});
-    await p.waitForFunction(()=>Array.from(document.links).some(a=>Object.keys(a).some(k=>k.startsWith("__reactProps"))));
+    await hydrated(p);
   };
-  const expected = async (names, label) => {
+  const expected = async (names, label, route) => {
     for(let i=0;i<30 && events.length<names.length;i++) await wait(50);
     await wait(180);
     assert.deepEqual(errors, [], label);
     assert.deepEqual(events.map(x=>x.event).sort(),[...names].sort(),label);
+    if (route) assert(events.every(x=>x.clean===route),label);
     if (names.length===2) assert.equal(events.filter(x=>x.plausible).length,1,label);
     events.length=0;
   };
+  const signals = p => p.evaluate(k => {
+    // Ein verspätetes Ereignis darf die inzwischen gespeicherte Wahl nicht ändern.
+    for (let i=0; i<3; i++) {
+      window.dispatchEvent(new Event("focus"));
+      window.dispatchEvent(new Event("pageshow"));
+      window.dispatchEvent(new PageTransitionEvent("pageshow",{persisted:true}));
+      document.dispatchEvent(new Event("visibilitychange"));
+      window.dispatchEvent(new StorageEvent("storage", {
+        key:k, storageArea:localStorage,
+        newValue:JSON.stringify({choice:"granted",scope:"test-umami-plausible",day:Math.floor(Date.now()/86400000)}),
+      }));
+    }
+  },key);
   page.setDefaultTimeout(7500);
   try {
     await go(page,"/");
@@ -131,9 +155,16 @@ export async function check(engine, mode = "test", capture) {
     await deny(page); await saved("denied","test-umami-plausible");
     await page.reload(); await clickMail(page);
     await expected([],"denied after reload");
+    const alreadyOpen = await context.newPage();
+    await go(alreadyOpen,"/kontakt");
+    await expected([],"second tab before grant");
     await settings(page); await accept(page);
     await saved("granted","test-umami-plausible");
-    await expected(view,"consent");
+    await signals(alreadyOpen);
+    await expected(view,"only the consenting tab counts its open page","/");
+    await clickMail(alreadyOpen);
+    await expected(["email_click","email_click"],"new click after shared consent","/kontakt");
+    await alreadyOpen.close();
     await page.reload(); await expected(view,"reload");
     await page.evaluate(()=>{window.spaCheck = true});
     await page.locator('footer a[href="/kontakt"]').click();
@@ -146,10 +177,56 @@ export async function check(engine, mode = "test", capture) {
       await link.waitFor({state:"visible"}); await link.evaluate(a=>a.click());
       await expected([name,name==="calendar_click"?"cta_click":name],"contact");
     }
+    // Eine gültige Wahl von gestern darf durch Wiederwahl nicht verlängert werden.
+    const yesterday = await page.evaluate(k=>{
+      const saved=JSON.parse(localStorage.getItem(k));
+      localStorage.setItem(k,JSON.stringify({...saved,day:saved.day-1}));
+      return localStorage.getItem(k);
+    },key);
     const second = await context.newPage();
     await go(second,"/kontakt"); await expected(view,"second tab");
+    assert.deepEqual(await Promise.all([page,second].map(p=>p.evaluate(()=>document.visibilityState))),["visible","visible"]);
+    await second.evaluate(k=>{
+      window.deleted = false;
+      window.addEventListener("storage", e=>{if(e.key===k && e.newValue===null) window.deleted=true});
+    },key);
+    await settings(page); await accept(page);
+    await signals(second);
+    await expected([],"reconfirm in first tab, same contact page in both");
+    assert.equal(await second.evaluate(()=>window.deleted),false);
+    assert.equal(await page.evaluate(k=>localStorage.getItem(k),key),yesterday);
+    await Promise.all([settings(page),settings(second)]);
+    await Promise.all([accept(page),accept(second)]);
+    await expected([],"concurrent reconfirmation");
     await settings(page); await deny(page);
+    await second.waitForFunction(k=>JSON.parse(localStorage.getItem(k))?.choice==="denied",key);
+    await second.evaluate(()=>window.dispatchEvent(new Event("focus")));
+    assert.equal(await second.evaluate(()=>document.visibilityState),"visible");
+    await settings(second);
+    await second.getByText("Statistik ist ausgeschaltet.",{exact:true}).waitFor();
+    await button(second,"Schließen, Auswahl beibehalten").click();
+    await signals(second); await clickMail(second);
+    await expected([],"stale events after revocation");
+    await settings(page); await accept(page);
+    await expected([],"regrant without navigation");
+    await clickMail(second); await expected(["email_click","email_click"],"one listener after regrant","/kontakt");
+    await page.goBack({waitUntil:"commit"});
+    await expected(view,"back","/");
+    await page.goForward({waitUntil:"commit"});
+    await expected(view,"forward","/kontakt");
+    await second.reload();
+    await expected(view,"reload after regrant","/kontakt");
+    await settings(page); await deny(page);
+    await second.waitForFunction(k=>JSON.parse(localStorage.getItem(k))?.choice==="denied",key);
     await clickMail(second); await clickMail(page);
+    await page.locator('footer a[href="/datenschutz"]').click();
+    await page.waitForURL(host+"/datenschutz");
+    await page.locator('footer a[href="/kontakt"]').click();
+    await page.waitForURL(host+"/kontakt");
+    await expected([],"return while revoked");
+    await settings(page); await accept(page);
+    await expected(view,"first grant in a new view on the same path","/kontakt");
+    await settings(page); await deny(page);
     await page.locator('footer a[href="/datenschutz"]').click();
     await page.waitForURL(host+"/datenschutz");
     await page.reload(); await second.reload();
@@ -160,6 +237,8 @@ export async function check(engine, mode = "test", capture) {
     await page.locator('footer a[href="/kontakt"]').click(); await page.waitForURL(host+"/kontakt");
     await expected(view,"navigation despite failure");
     await clickMail(page); await expected(["email_click","email_click"],"contact despite failure");
+    await settings(page); await accept(page); await signals(page);
+    await expected([],"no retry on reconfirmation after network failure");
     await page.evaluate(()=>localStorage.clear());
     await clickMail(page); await expected([],"storage cleared");
     for(const bad of ["bad-json",JSON.stringify({scope:"test-umami-plausible",choice:"granted",day:1}),JSON.stringify({scope:"test-umami",choice:"granted",day:Math.floor(Date.now()/86400000)})]){
@@ -170,6 +249,22 @@ export async function check(engine, mode = "test", capture) {
     await page.reload();await settings(page);await accept(page);
     await page.locator("section[aria-labelledby=statistics-title] [role=alert]").waitFor();await clickMail(page);
     await expected([],"no storage");
+    const owner=await context.newPage(), other=await context.newPage();
+    await go(owner,"/kontakt"); await accept(owner);
+    await expected(view,"grant before blocked withdrawal","/kontakt");
+    await go(other,"/kontakt"); await expected(view,"second active tab","/kontakt");
+    await settings(owner);
+    await owner.evaluate(()=>{
+      for (const method of ["setItem","removeItem"])
+        Storage.prototype[method]=()=>{throw new Error("blocked")};
+    });
+    await deny(owner);
+    for (const p of [owner,other]) {
+      if (p===other) await settings(other);
+      await p.locator("section[aria-labelledby=statistics-title] [role=alert]").waitFor();
+      await signals(p); await clickMail(p);
+    }
+    await expected([],"failed withdrawal blocks both open tabs");
   } finally { await browser.close(); }
 }
 

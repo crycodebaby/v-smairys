@@ -16,16 +16,28 @@ export default function Tracking({ config }: { config: Statistics | null }) {
   const [dismissed, setDismissed] = useState(false);
   const panel = useRef<HTMLElement>(null);
   const opener = useRef<HTMLElement | null>(null);
-  const previous = useRef("");
+  const granted = useRef<boolean | null>(null);
+  const viewHandled = useRef(false);
+  const [restores, setRestores] = useState(0);
 
   useEffect(() => {
-    function sync() {
+    viewHandled.current = false;
+  }, [pathname]);
+
+  useEffect(() => {
+    function sync(event?: Event) {
       setVisible(!document.hidden);
       const current = config && allowedHost(config) ? decision(config.scope) : "off";
       if (current !== "granted") {
         stopTracking();
-        previous.current = "";
+      } else if (event?.isTrusted && event instanceof PageTransitionEvent && event.persisted) {
+        viewHandled.current = false;
+        setRestores(n => n + 1);
+      } else if (granted.current === false) {
+        // Fremde Zustimmung aktiviert Klicks, zählt aber keine offene Seite nach.
+        viewHandled.current = true;
       }
+      granted.current = current === "granted";
       setStatus(current);
     }
     function open() {
@@ -48,16 +60,12 @@ export default function Tracking({ config }: { config: Statistics | null }) {
   }, [settings]);
 
   useEffect(() => {
-    if (!config || status !== "granted" || pathname !== location.pathname ||
-        !paths.includes(pathname) || decision(config.scope) !== "granted") {
-      previous.current = "";
-      return;
-    }
-    if (!visible) return;
-    const cleanup = installTracking(config, pathname, previous.current !== pathname);
-    previous.current = pathname;
+    if (!visible || !config || status !== "granted" || pathname !== location.pathname ||
+        !paths.includes(pathname) || decision(config.scope) !== "granted") return;
+    const cleanup = installTracking(config, pathname, !viewHandled.current);
+    viewHandled.current = true;
     return cleanup;
-  }, [config, pathname, status, visible]);
+  }, [config, pathname, status, visible, restores]);
 
   function close() {
     setSettings(false);
@@ -68,12 +76,15 @@ export default function Tracking({ config }: { config: Statistics | null }) {
 
   function select(choice: Choice) {
     if (!config || !allowedHost(config)) return;
-    stopTracking();
+    if (choice === "denied") stopTracking();
     if (!choose(config.scope, choice)) {
+      stopTracking();
+      granted.current = false;
       setStatus("unavailable");
       setSettings(true);
       return;
     }
+    granted.current = choice === "granted";
     setStatus(choice);
     close();
   }

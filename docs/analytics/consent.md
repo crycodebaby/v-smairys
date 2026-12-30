@@ -24,6 +24,12 @@ Der Schlüssel smairys.statistics.v2 enthält Wahl, UTC-Tag und Dienstumfang im 
 
 Die Schaltfläche Datenschutzeinstellungen steht im öffentlichen Seitenfuß und in der Datenschutzerklärung. Ablehnen widerruft auch die bestehende Zustimmung. Der Versand prüft die Wahl vor jeder einzelnen Anfrage. Bei Widerruf werden laufende Anfragen nach Möglichkeit abgebrochen. Bereits übertragene Daten können dadurch nicht zurückgerufen werden.
 
+## Zählung in mehreren Tabs
+
+Eine gleichbleibende Wahl wird weder gelöscht noch neu datiert. Bei einer Änderung ersetzt ein einzelner Schreibvorgang die vorherige Wahl. Eine erste Zustimmung zählt die aktuelle Ansicht im entscheidenden Tab einmal. Andere bereits offene Tabs dürfen danach neue Klicks und Seitenwechsel erfassen. Ihre offene Seite wird nicht nachgezählt. Pro Tab bleibt nur im Arbeitsspeicher vermerkt, ob die aktuelle Ansicht bereits behandelt wurde. Der Widerruf stoppt die Messung. Eine erneute Erlaubnis in derselben bereits gezählten Ansicht oder nach einem Transportfehler löst keinen weiteren Seitenaufruf aus.
+
+Mit gültiger Wahl zählen ein neuer Tab, Reload, ein tatsächlicher Pfadwechsel und die Rückkehr über den Browserverlauf je einmal. Änderungen an Suchparametern und Fragmenten, Fokus, Speichersignale und die Rückkehr zu einem offenen Tab erzeugen keinen Aufruf. Offene Tabs lesen den aktuellen Speicherstand auch vor jedem Versand. Der Browser kann eine Änderung zwischen Tabs zeitversetzt sichtbar machen. Es gibt keine zentrale Zustimmungsinstanz, Tab-Kennung oder nachträgliche Korrektur.
+
 ## Reproduktion in der isolierten Testumgebung
 
 Node 22, npm ci, drei passende Playwright-Browser. Keine .env-Dateien. Die folgenden Werte sind ausschließlich Testdaten. Die Testdatei bedient Anfragen direkt aus den Next-Build-Dateien und fängt die beiden Messziele ab. Sie benötigt keinen Server. Ausführung im Website-Verzeichnis.
@@ -37,6 +43,8 @@ npm run build
 npx --no-install tsc --noEmit --incremental false
 node tests/consent.mjs test
 ```
+
+Für die Mehrtab-Gegenprobe zwei gleichzeitig sichtbare Ansichten von /kontakt mit gültiger Wahl öffnen. Im ersten Tab über die Datenschutzeinstellungen erneut „Statistik erlauben“ wählen. Im zweiten Tab müssen beide Messziele bei null zusätzlichen Anfragen bleiben. Anschließend im ersten Tab widerrufen und nach dem Abgleich im zweiten Tab einen Klick auslösen. Bei erneuter Zustimmung in derselben Ansicht bleiben beide Seitenaufrufzähler unverändert. Ein echter Seitenwechsel im zweiten Tab zählt wieder einmal pro Dienst. Die Tests prüfen außerdem die abgelaufene Wahl, falschen Umfang, blockierten Speicher und ausfallenden Transport.
 
 Für den Loopback-Test müssen VERCEL und VERCEL_ENV fehlen. Die folgenden Build-Profile nur in einer isolierten Testkopie mit abgefangenen Anfragen simulieren.
 
